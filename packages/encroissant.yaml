@@ -4,9 +4,33 @@ tools:
     category: [games]
     installer: custom
     steps:
-      - "wget -O /tmp/en-croissant $(curl -s https://api.github.com/repos/franciscoBSalgueiro/en-croissant/releases/latest | jq -r '.assets[] | select(.name | endswith(\".AppImage\")) | .browser_download_url')"
-      - "chmod +x /tmp/en-croissant && sudo mv /tmp/en-croissant /usr/local/bin/"
-      - "sudo mkdir -p /usr/local/share/applications"
-      - "printf '[Desktop Entry]\nName=En-Croissant\nComment=The Ultimate Chess Toolkit\nExec=en-croissant %f\nIcon=application-x-executable\nTerminal=false\nType=Application\nCategories=Games;\nMimeType=application/x-dosexec;\n' | sudo tee /usr/local/share/applications/en-croissant.desktop > /dev/null"
+      - |
+        set -eu
+        cd "$(mktemp -d)"
+        trap 'rm -rf "$(pwd)"' EXIT
+        curl -fL --progress-bar \
+          "$(curl -fsSL -H 'Accept: application/vnd.github+json' \
+            https://api.github.com/repos/franciscoBSalgueiro/en-croissant/releases/latest \
+            | jq -er '[.assets[] | select(.name | endswith("amd64.AppImage")) | .browser_download_url][0]')" \
+          -o en-croissant
+        chmod +x en-croissant
+        sudo install -Dm755 en-croissant /usr/local/bin/en-croissant
+        ./en-croissant --appimage-extract '*.png' >/dev/null 2>&1 || true
+        find squashfs-root -maxdepth 1 -name '*.png' \
+          -exec sudo install -Dm644 {} /usr/local/share/icons/hicolor/256x256/apps/en-croissant.png \; \
+          -quit 2>/dev/null || true
+      - |
+        sudo install -d /usr/local/share/applications
+        sudo tee /usr/local/share/applications/en-croissant.desktop >/dev/null <<'EOF'
+        [Desktop Entry]
+        Name=En-Croissant
+        Comment=The Ultimate Chess Toolkit
+        Exec=/usr/local/bin/en-croissant %f
+        Icon=en-croissant
+        Terminal=false
+        Type=Application
+        Categories=Game;BoardGame;
+        MimeType=application/x-chess-pgn;
+        EOF
       - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
-
+      - "sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor 2>/dev/null || true"

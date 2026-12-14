@@ -23,6 +23,8 @@ categories:
     description: "Exploitation and offensive use"
   - name: forensics
     description: "Forensics"
+  - name: games
+    description: "Games"
   - name: iot
     description: "Iot"
   - name: k8s

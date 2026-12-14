@@ -1,0 +1,12 @@
+tools:
+  - name: en-croissant
+    description: "The Ultimate Chess Toolkit"
+    category: [games]
+    installer: custom
+    steps:
+      - "wget -O /tmp/en-croissant $(curl -s https://api.github.com/repos/franciscoBSalgueiro/en-croissant/releases/latest | jq -r '.assets[] | select(.name | endswith(\".AppImage\")) | .browser_download_url')"
+      - "chmod +x /tmp/en-croissant && sudo mv /tmp/en-croissant /usr/local/bin/"
+      - "sudo mkdir -p /usr/local/share/applications"
+      - "printf '[Desktop Entry]\nName=En-Croissant\nComment=The Ultimate Chess Toolkit\nExec=en-croissant %f\nIcon=application-x-executable\nTerminal=false\nType=Application\nCategories=Games;\nMimeType=application/x-dosexec;\n' | sudo tee /usr/local/share/applications/en-croissant.desktop > /dev/null"
+      - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
+

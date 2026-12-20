@@ -11,6 +11,10 @@ profiles:
     description: "Credential capture, extraction, and dumping"
   - name: forensics
     description: "Digital forensics and incident response"
+  - name: iot
+    description: "IoT and embedded device exploitation"
+  - name: llm
+    description: "AI coding assistants and LLM command-line tools"
   - name: malware-dev
     description: "Offensive payload and malware development"
   - name: mobile

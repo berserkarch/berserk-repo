@@ -2,5 +2,6 @@ tools:
   - name: codex
     description: "ChatGPT codex LLM Cli"
     category: [llm]
+    profiles: [llm]
     installer: npm
     package: "@openai/codex@latest"

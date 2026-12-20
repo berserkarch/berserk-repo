@@ -2,5 +2,6 @@ tools:
   - name: gemini-cli
     description: "Gemini LLM Cli"
     category: [llm]
+    profiles: [llm]
     installer: npm
     package: "@google/gemini-cli@latest"

@@ -424,6 +424,7 @@ tools:
   - name: routersploit
     description: "Exploitation framework for embedded devices"
     category: [exploitation, iot]
+    profiles: [iot]
     installer: pipx
     repo: threat9/routersploit
   - name: wifite
@@ -561,12 +562,14 @@ tools:
   - name: steghide
     description: "Steganography tool that hides data in image/audio files"
     category: [crypto, ctf]
+    profiles: [forensics]
     installer: system
     arch_package: steghide
     debian_package: steghide
   - name: proxychains-ng
     description: "Force any TCP connection through a proxy chain"
     category: [pivoting, misc]
+    profiles: [post-exploitation, oscp]
     aliases: [proxychains4]
     installer: system
     arch_package: proxychains-ng
@@ -574,6 +577,7 @@ tools:
   - name: socat
     description: "Multipurpose relay for bidirectional data transfer"
     category: [pivoting, misc]
+    profiles: [post-exploitation, oscp]
     installer: system
     arch_package: socat
     debian_package: socat
@@ -587,6 +591,7 @@ tools:
   - name: swaks
     description: "SMTP test/diagnostic tool (Swiss Army knife for SMTP)"
     category: [misc, recon]
+    profiles: [recon]
     installer: system
     arch_package: swaks
     debian_package: swaks

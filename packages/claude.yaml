@@ -2,5 +2,6 @@ tools:
   - name: claude-code
     description: "Claude Code LLM Cli"
     category: [llm]
+    profiles: [llm]
     installer: custom
     steps: ["curl -fsSL https://claude.ai/install.sh | bash"]

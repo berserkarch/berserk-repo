@@ -2,19 +2,19 @@
   description: "BerserkArch Latest Docker Image"
   category: ["linux-cli"]
   command: "docker pull berserkarch/berserkarch:latest"
-  run: "docker run -it --rm --security-opt seccomp=unconfined --privileged --name berserkarch --hostname berserk berserkarch/berserkarch:latest"
+  run: "docker run -it --rm --security-opt seccomp=unconfined --privileged --name berserkarch-latest --hostname berserk berserkarch/berserkarch:latest"
 
 - name: "berserkarch-offsec"
   description: "BerserkArch Offsec Docker Image"
   category: ["linux-cli"]
   command: "docker pull berserkarch/berserkarch:offsec"
-  run: "docker run -it --rm --security-opt seccomp=unconfined -v ~/berserk/containers/berserkarch-offsec/:/home/user/data --privileged --name berserkarch --hostname berserk --user user -w /home/user berserkarch/berserkarch:offsec"
+  run: "docker run -it --rm --security-opt seccomp=unconfined -v ~/berserk/containers/berserkarch-offsec/:/home/user/data --privileged --name berserkarch-offsec --hostname berserk --user user -w /home/user berserkarch/berserkarch:offsec"
 
 - name: "berserkarch-base-devel"
-  description: "BerserkArch Latest Docker Image"
+  description: "BerserkArch base-devel Docker Image (build toolchain included)"
   category: ["linux-cli"]
   command: "docker pull berserkarch/berserkarch:base-devel"
-  run: "docker run -it --rm --security-opt seccomp=unconfined --privileged --name berserkarch --hostname berserk berserkarch/berserkarch:base-devel"
+  run: "docker run -it --rm --security-opt seccomp=unconfined --privileged --name berserkarch-base-devel --hostname berserk berserkarch/berserkarch:base-devel"
 
 - name: "berserkarch-deb"
   description: "BerserkArch Docker Image - Debian Edition"
@@ -49,31 +49,46 @@
 
 - name: "owasp-zap"
   description: "OWASP ZAP security testing proxy"
+  category: ["web"]
   command: "docker pull zaproxy/zap-stable"
   run: "docker run -u zap -p 8080:8080 -i zaproxy/zap-stable zap-webswing.sh"
 
 - name: "burpsuite"
   description: "Burp Suite Community Edition"
+  category: ["web"]
   command: "docker pull secsi/burpsuite"
   run: "docker run -it --rm -e DISPLAY=$DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix secsi/burpsuite"
 
 - name: "sqlmap"
   description: "Automated SQL injection tool"
+  category: ["web", "exploitation"]
   command: "docker pull paoloo/sqlmap"
-  run: "docker run -it --rm paoloo/sqlmap -u 'http://target.com/?id=1' --dbs"
+  run: "docker run -it --rm paoloo/sqlmap --help"
+  runtime_comments:
+    - "- Shows the help only. Only scan or attack hosts you are authorised to test."
+    - "- Example: docker run -it --rm paoloo/sqlmap -u 'http://<target>/?id=1' --dbs"
 
 - name: "wpscan"
   description: "WordPress security scanner"
+  category: ["web"]
   command: "docker pull wpscanteam/wpscan"
-  run: "docker run -it --rm wpscanteam/wpscan --url https://target.com"
+  run: "docker run -it --rm wpscanteam/wpscan --help"
+  runtime_comments:
+    - "- Shows the help only. Only scan or attack hosts you are authorised to test."
+    - "- Example: docker run -it --rm wpscanteam/wpscan --url https://<target>"
 
 - name: "nmap"
   description: "Network discovery and security auditing"
+  category: ["recon", "network"]
   command: "docker pull instrumentisto/nmap"
-  run: "docker run --rm instrumentisto/nmap -sV -p- target.com"
+  run: "docker run --rm instrumentisto/nmap --help"
+  runtime_comments:
+    - "- Shows the help only. Only scan or attack hosts you are authorised to test."
+    - "- Example: docker run --rm instrumentisto/nmap -sV -p- <target>"
 
 - name: "Wireshark"
   description: "Network protocol analyzer with GUI"
+  category: ["network", "linuxserver"]
   command: "docker pull lscr.io/linuxserver/wireshark:latest"
   run: "docker run -d --rm --name=wireshark --net=host --cap-add=NET_ADMIN -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 3000:3000 -p 3001:3001 -v ~/berserk/containers/wireshark:/config --shm-size='1gb' lscr.io/linuxserver/wireshark:latest"
   runtime_comments:
@@ -83,48 +98,63 @@
 
 - name: "masscan"
   description: "Fast TCP port scanner"
+  category: ["recon", "network"]
   command: "docker pull secsi/masscan"
-  run: "docker run --rm secsi/masscan -p1-65535 --rate=1000 192.168.1.0/24"
+  run: "docker run --rm secsi/masscan --help"
+  runtime_comments:
+    - "- Shows the help only. Only scan or attack hosts you are authorised to test."
+    - "- Example: docker run --rm secsi/masscan -p1-65535 --rate=1000 <cidr>"
 
 - name: "hashcat"
   description: "Advanced password recovery"
+  category: ["password-attacks"]
   command: "docker pull dizcza/docker-hashcat"
   run: "docker run --rm -it --gpus all -v $(pwd):/data dizcza/docker-hashcat -m 0 -a 0 /data/hashes.txt /data/wordlist.txt"
 
 - name: "john"
   description: "John the Ripper password cracker"
+  category: ["password-attacks"]
   command: "docker pull secsi/john"
   run: "docker run --rm -v $(pwd):/data secsi/john /data/passwords.txt"
 
 - name: "hydra"
   description: "Network logon cracker"
+  category: ["password-attacks"]
   command: "docker pull secsi/hydra"
-  run: "docker run --rm secsi/hydra -l admin -P /usr/share/wordlists/rockyou.txt ssh://target.com"
+  run: "docker run --rm secsi/hydra -h"
+  runtime_comments:
+    - "- Shows the help only. Only scan or attack hosts you are authorised to test."
+    - "- Example: docker run --rm -v $(pwd):/data secsi/hydra -l <user> -P /data/<wordlist> ssh://<target>"
 
 - name: "volatility"
   description: "Memory forensics framework"
+  category: ["forensics"]
   command: "docker pull phocean/volatility"
   run: "docker run --rm -v $(pwd):/dumps phocean/volatility -f /dumps/memory.dmp imageinfo"
 
 - name: "autopsy"
   description: "Digital forensics platform"
+  category: ["forensics"]
   command: "docker pull acastaner/autopsy"
   run: "docker run -d -p 9999:9999 --name autopsy acastaner/autopsy"
 
 - name: "sleuthkit"
   description: "Forensic analysis tools"
+  category: ["forensics"]
   command: "docker pull secsi/sleuthkit"
   run: "docker run --rm -v $(pwd):/evidence secsi/sleuthkit fls /evidence/disk.dd"
 
 - name: "metasploit"
   description: "Metasploit Framework container"
+  category: ["exploitation"]
   command: "docker pull metasploitframework/metasploit-framework"
-  run: "docker run -it --rm -v ~/.msf4:/root/.msf4 metasploitframework/metasploit-framework"
+  run: "docker run -it --rm -v ~/berserk/containers/metasploit:/root/.msf4 metasploitframework/metasploit-framework"
 
 - name: "firefox"
   description: "Firefox browser"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/firefox:latest"
-  run: "docker run --rm -d --name=firefox -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e FIREFOX_CLI=https://berserkarch.xyz -p 3000:3000 -p 3001:3001 -v ~/berserk/containers/firefox:/config --shm-size='1gb' lscr.io/linuxserver/firefox:latest"
+  run: "docker run --rm -d --name=firefox -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e FIREFOX_CLI=https://berserkarch.org/ -p 3000:3000 -p 3001:3001 -v ~/berserk/containers/firefox:/config --shm-size='1gb' lscr.io/linuxserver/firefox:latest"
   runtime_comments:
     - "- To stop the container run: docker stop firefox"
     - "- Access the container at: https://localhost:3001/"
@@ -132,8 +162,9 @@
 
 - name: "Chromium"
   description: "Chromium Browser"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/chromium:latest"
-  run: "docker run --rm -d --name=chromium -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.xyz/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/chromium/:/config --shm-size='1gb' lscr.io/linuxserver/chromium:latest"
+  run: "docker run --rm -d --name=chromium -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.org/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/chromium/:/config --shm-size='1gb' lscr.io/linuxserver/chromium:latest"
   runtime_comments:
     - "- To stop the container run: docker stop chromium"
     - "- Access the container at: https://localhost:3001/"
@@ -141,8 +172,9 @@
 
 - name: "Brave"
   description: "Brave Browser"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/brave:latest"
-  run: "docker run --rm -d --name=brave -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.xyz/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/brave/:/config --shm-size='1gb' lscr.io/linuxserver/brave:latest"
+  run: "docker run --rm -d --name=brave -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.org/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/brave/:/config --shm-size='1gb' lscr.io/linuxserver/brave:latest"
   runtime_comments:
     - "- To stop the container run: docker stop brave"
     - "- Access the container at: https://localhost:3001/"
@@ -150,8 +182,9 @@
 
 - name: "Ungooglechromium"
   description: "Google chromium browser with google stripped away"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/ungoogled-chromium:latest"
-  run: "docker run -d --name=ungoogled-chromium -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.xyz/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/ungoogled-chromium:/config --shm-size='1gb' --restart unless-stopped lscr.io/linuxserver/ungoogled-chromium:latest"
+  run: "docker run -d --name=ungoogled-chromium -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.org/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/ungoogled-chromium:/config --shm-size='1gb' --restart unless-stopped lscr.io/linuxserver/ungoogled-chromium:latest"
   runtime_comments:
     - "- To stop the container run: docker stop ungoogled-chromium"
     - "- Access the container at: https://localhost:3001/"
@@ -159,8 +192,9 @@
 
 - name: "Chrome"
   description: "Chrome Browser"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/chrome:latest"
-  run: "docker run --rm -d --name=chrome -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.xyz/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/chrome/:/config --shm-size='1gb' lscr.io/linuxserver/chrome:latest"
+  run: "docker run --rm -d --name=chrome -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e CHROME_CLI=https://berserkarch.org/ -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/chrome/:/config --shm-size='1gb' lscr.io/linuxserver/chrome:latest"
   runtime_comments:
     - "- To stop the container run: docker stop chrome"
     - "- Access the container at: https://localhost:3001/"
@@ -168,6 +202,7 @@
 
 - name: "LibreOffice"
   description: "Full LibreOffice suite in Docker"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/libreoffice:latest"
   run: "docker run -d --rm --name=libreoffice -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/libreoffice:/config --shm-size='1gb' lscr.io/linuxserver/libreoffice:latest"
   runtime_comments:
@@ -177,6 +212,7 @@
 
 - name: "OnlyOffice"
   description: "OnlyOffice suite for documents and spreadsheets"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/onlyoffice:latest"
   run: "docker run -d --rm --name=onlyoffice -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/onlyoffice:/config --shm-size='1gb' lscr.io/linuxserver/onlyoffice:latest"
   runtime_comments:
@@ -186,6 +222,7 @@
 
 - name: "WPS Office"
   description: "WPS Office suite"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/wps-office:latest"
   run: "docker run -d --rm --name=wps-office -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/wps-office:/config --shm-size='1gb' lscr.io/linuxserver/wps-office:latest"
   runtime_comments:
@@ -195,6 +232,7 @@
 
 - name: "PyLoad-NG"
   description: "Download manager for various sources"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/pyload-ng:latest"
   run: "docker run -d --rm --name=pyload-ng -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 8000:8000 -p 9666:9666 -v ~/berserk/docker/pyload-ng:/config -v ~/berserk/docker/pyload-ng/downloads:/downloads lscr.io/linuxserver/pyload-ng:latest"
   runtime_comments:
@@ -205,6 +243,7 @@
 
 - name: "qBittorrent"
   description: "Torrent client with web UI"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/qbittorrent:latest"
   run: "docker run -d --rm --name=qbittorrent -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e WEBUI_PORT=8080 -e TORRENTING_PORT=6881 -p 8080:8080 -p 6881:6881 -p 6881:6881/udp -v ~/berserk/docker/qbittorrent:/config -v ~/berserk/docker/qbittorrent/downloads:/downloads lscr.io/linuxserver/qbittorrent:latest"
   runtime_comments:
@@ -215,24 +254,29 @@
 
 - name: "WireGuard"
   description: "VPN container for secure networking"
+  category: ["network", "linuxserver"]
   command: "docker pull lscr.io/linuxserver/wireguard:latest"
   run: "docker run -d --rm --name=wireguard --cap-add=NET_ADMIN --cap-add=SYS_MODULE -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e SERVERURL=wireguard.domain.com -e SERVERPORT=51820 -e PEERS=1 -e PEERDNS=auto -e INTERNAL_SUBNET=10.13.13.0 -e ALLOWEDIPS=0.0.0.0/0 -e PERSISTENTKEEPALIVE_PEERS= -e LOG_CONFS=true -p 51820:51820/udp -v ~/berserk/docker/wireguard:/config -v /lib/modules:/lib/modules --sysctl='net.ipv4.conf.all.src_valid_mark=1' lscr.io/linuxserver/wireguard:latest"
   runtime_comments:
     - "- To stop the container run: docker stop wireguard"
+    - "- Set SERVERURL (wireguard.domain.com is a placeholder) to your server's address before relying on the generated peer configs"
     - "- Configs saved in ~/berserk/docker/wireguard"
     - "- More Info: https://github.com/linuxserver/docker-wireguard"
 
 - name: "DuckDNS"
   description: "Dynamic DNS client for DuckDNS domains"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/duckdns:latest"
   run: "docker run -d --rm --name=duckdns --net=host -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e SUBDOMAINS=subdomain1,subdomain2 -e TOKEN=token -e UPDATE_IP=ipv4 -e LOG_FILE=false -v ~/berserk/docker/duckdns:/config lscr.io/linuxserver/duckdns:latest"
   runtime_comments:
     - "- To stop the container run: docker stop duckdns"
+    - "- SUBDOMAINS and TOKEN are placeholders: set them to your DuckDNS subdomains and token, or the updates fail"
     - "- Configs saved in ~/berserk/docker/duckdns"
     - "- More Info: https://github.com/linuxserver/docker-duckdns"
 
 - name: "PwnDrop"
   description: "Self-hosted file hosting and sharing service"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/pwndrop:latest"
   run: "docker run -d --rm --name=pwndrop -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -e SECRET_PATH=/pwndrop -p 8080:8080 -v ~/berserk/docker/pwndrop:/config lscr.io/linuxserver/pwndrop:latest"
   runtime_comments:
@@ -242,6 +286,7 @@
 
 - name: "VS Codium"
   description: "VSCodium – open source VS Code alternative"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/vscodium:latest"
   run: "docker run -d --rm --name=vscodium --cap-add=IPC_LOCK -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 3000:3000 -p 3001:3001 -v ~/berserk/docker/vscodium:/config --shm-size='1gb' lscr.io/linuxserver/vscodium:latest"
   runtime_comments:
@@ -251,6 +296,7 @@
 
 - name: "FreshRSS"
   description: "RSS aggregator for self-hosted feeds"
+  category: ["linuxserver"]
   command: "docker pull lscr.io/linuxserver/freshrss:latest"
   run: "docker run -d --rm --name=freshrss -e PUID=1000 -e PGID=1000 -e TZ=Etc/UTC -p 80:80 -v ~/berserk/docker/freshrss:/config lscr.io/linuxserver/freshrss:latest"
   runtime_comments:

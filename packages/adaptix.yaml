@@ -4,21 +4,42 @@ tools:
     category: [c2, post-exploitation, malware-dev]
     profiles: [c2, red-team]
     installer: custom
+    repo: Adaptix-Framework/AdaptixC2
+    bins: [adaptixserver, adaptixclient]
     depends:
-      arch: [make, cmake, openssl, libxkbcommon, qt6-base, qt6-websockets, qt6-declarative, mingw-w64]
+      arch: [go, make, cmake, openssl, libxkbcommon, qt6-base, qt6-websockets, qt6-declarative, mingw-w64-gcc]
     steps:
-      - "sudo rm -rf /opt/adaptixc2"
-      - "sudo git clone https://github.com/Adaptix-Framework/AdaptixC2.git /opt/adaptixc2"
-      - "sudo chown -R $USER:$USER /opt/adaptixc2"
-      - "cd /opt/adaptixc2 && make all"
-      - "cd /opt/adaptixc2/dist/"
-      - "openssl req -x509 -nodes -newkey rsa:2048 -keyout /opt/adaptixc2/dist/server.rsa.key -out /opt/adaptixc2/dist/server.rsa.crt -days 3650 -subj '/'"
-      - "sed -i 's|extenders/|/opt/adaptixc2/dist/extenders/|' /opt/adaptixc2/dist/profile.yaml"
-      - "sed -i 's|server.rsa.crt|/opt/adaptixc2/dist/server.rsa.crt|' /opt/adaptixc2/dist/profile.yaml"
-      - "sed -i 's|server.rsa.key|/opt/adaptixc2/dist/server.rsa.key|' /opt/adaptixc2/dist/profile.yaml"
-      - "sed -i 's|404page.html|/opt/adaptixc2/dist/404page.html|' /opt/adaptixc2/dist/profile.yaml"
+      - dir=$(mktemp -d -p /var/tmp)
+      - git clone --depth 1 https://github.com/Adaptix-Framework/AdaptixC2 "$dir/adaptixc2"
+      - make -C "$dir/adaptixc2" all
+      - cd "$dir/adaptixc2/dist"
+      - openssl req -x509 -nodes -newkey rsa:2048 -keyout server.rsa.key -out server.rsa.crt -days 3650 -subj /
+      - sed -i -E 's#(extenders/|server\.rsa\.(crt|key)|404page\.html)#/opt/adaptixc2/dist/\1#' profile.yaml
+      - |
+        # An update keeps your profile, certificate, data and anything you added.
+        # If the profile isn't the new default, that one is in profile.yaml.new.
+        old=/opt/adaptixc2/dist
+        if [ -e $old/profile.yaml ] && ! cmp -s $old/profile.yaml profile.yaml; then
+          cp profile.yaml profile.yaml.new
+        fi
+        for f in profile.yaml server.rsa.key server.rsa.crt; do
+          if [ -e $old/$f ]; then sudo cp -a $old/$f $f; fi
+        done
+        for f in $old/*; do
+          name=$(basename "$f")
+          case $name in adaptixserver | AdaptixClient | profile.yaml.new) continue ;; esac
+          if [ -e "$f" ] && [ ! -e "$name" ]; then sudo cp -a "$f" "$name"; fi
+        done
+      - sudo rm -rf /opt/adaptixc2
+      - cd /
+      - sudo mv "$dir/adaptixc2" /opt/adaptixc2
+      - rm -rf "$dir"
       - "sudo mv /opt/adaptixc2/dist/adaptixserver /usr/local/bin/"
       - "sudo mv /opt/adaptixc2/dist/AdaptixClient /usr/local/bin/adaptixclient"
       - "sudo mkdir -p /usr/local/share/applications"
       - "printf '[Desktop Entry]\nName=Adaptix C2\nComment=Extensible post-exploitation framework with Qt6 GUI client\nExec=adaptixclient %f\nIcon=application-x-executable\nTerminal=false\nType=Application\nCategories=Security;Network;\n' | sudo tee /usr/local/share/applications/adaptixc2.desktop > /dev/null"
+      - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
+    remove_steps:
+      - sudo rm -rf /opt/adaptixc2
+      - sudo rm -f /usr/local/bin/adaptixserver /usr/local/bin/adaptixclient /usr/local/share/applications/adaptixc2.desktop
       - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"

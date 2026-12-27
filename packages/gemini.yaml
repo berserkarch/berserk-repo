@@ -4,4 +4,5 @@ tools:
     category: [llm]
     profiles: [llm]
     installer: npm
+    bins: [gemini]
     package: "@google/gemini-cli@latest"

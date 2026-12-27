@@ -15,14 +15,17 @@ categories:
     description: "Credential dumping and capture"
   - name: crypto
     description: "Cryptographic attacks"
+    packages: [steghide]
   - name: ctf
     description: "Ctf"
+    packages: [steghide]
   - name: evasion
     description: "Evasion"
   - name: exploitation
     description: "Exploitation and offensive use"
   - name: forensics
     description: "Forensics"
+    packages: [sleuthkit]
   - name: games
     description: "Games"
   - name: iot
@@ -33,32 +36,40 @@ categories:
     description: "Lateral movement techniques"
   - name: malware-dev
     description: "Malware and payload development"
+    packages: [yara]
   - name: misc
     description: "Miscellaneous"
+    packages: [socat, swaks]
   - name: mobile
     description: "Mobile platforms"
   - name: osint
     description: "Open-source intelligence"
   - name: password-attacks
     description: "Password cracking"
+    packages: [hashcat, hydra, john]
   - name: pivoting
     description: "Network pivoting"
+    packages: [socat]
   - name: post-exploitation
     description: "Post-exploitation"
   - name: privesc
     description: "Privilege escalation"
   - name: recon
     description: "Reconnaissance"
+    packages: [dnsenum, masscan, nikto, nmap, swaks, whatweb]
   - name: reversing
     description: "Reverse engineering"
+    packages: [yara]
   - name: sast
     description: "Sast"
   - name: smb
     description: "Smb"
   - name: web
     description: "Web application testing"
+    packages: [nikto, whatweb]
   - name: wireless
     description: "Wireless attacks"
+    packages: [aircrack-ng, reaver]
   - name: steganography
     description: "Steganography tools"
   - name: llm

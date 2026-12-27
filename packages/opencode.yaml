@@ -2,5 +2,10 @@ tools:
   - name: opencode
     description: "OpenCode is an open source agent that helps you write code in your terminal, IDE, or desktop."
     category: [llm]
+    # No `bins`: its folder, ~/.opencode/bin, is only in PATH in a new shell.
     installer: custom
-    steps: ["curl -fsSL https://opencode.ai/install | bash"]
+    steps:
+      - curl -fsSL https://opencode.ai/install | bash
+    remove_steps:
+      # Your settings stay, in ~/.config/opencode.
+      - rm -rf ~/.opencode

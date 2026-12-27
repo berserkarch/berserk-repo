@@ -6,7 +6,7 @@ tools:
     installer: git
     repo: dirkjanm/krbrelayx
     runtime: python
-    pip_deps: [impacket, ldap3]
+    pip_deps: [impacket, ldap3, ldap3-ad-auth, dnspython]
     entry_scripts:
       - addspn.py
       - dnstool.py

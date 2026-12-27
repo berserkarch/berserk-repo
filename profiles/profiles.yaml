@@ -11,6 +11,7 @@ profiles:
     description: "Credential capture, extraction, and dumping"
   - name: forensics
     description: "Digital forensics and incident response"
+    packages: [sleuthkit, steghide]
   - name: iot
     description: "IoT and embedded device exploitation"
   - name: llm
@@ -21,19 +22,26 @@ profiles:
     description: "Mobile application security"
   - name: oscp
     description: "OSCP exam toolkit"
+    packages: [hashcat, hydra, john, nikto, nmap, socat]
   - name: osint
     description: "Open-source intelligence collection"
   - name: password-attacks
     description: "Password cracking and authentication attacks"
+    packages: [hashcat, hydra, john]
   - name: post-exploitation
     description: "Post-exploitation, persistence, and lateral movement"
+    packages: [socat]
   - name: privesc
     description: "Privilege escalation enumeration and exploitation"
   - name: recon
     description: "Reconnaissance and asset discovery"
+    packages: [dnsenum, masscan, nmap, swaks]
   - name: reversing
     description: "Reverse engineering and binary analysis"
+    packages: [yara]
   - name: web
     description: "Web application security testing"
+    packages: [nikto, whatweb]
   - name: wireless
     description: "Wireless network attacks (Wi-Fi, Bluetooth)"
+    packages: [aircrack-ng, reaver]

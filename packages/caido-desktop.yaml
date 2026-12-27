@@ -3,19 +3,25 @@ tools:
     description: "A lightweight web security auditing toolkit."
     category: [web]
     installer: custom
+    repo: caido/caido
+    bins: [caido]
     depends:
-      arch:
-        - glibc
-        - gcc-libs
+      arch: [glibc, gcc-libs]
     steps:
-      - 'wget "$(curl -s https://api.github.com/repos/caido/caido/releases/latest | jq -r ''.body'' | grep ''Linux x86_64 (AppImage)'' | grep -o ''https://[^)]*'')" -O /tmp/caido-desktop.AppImage'
-      - "chmod +x /tmp/caido-desktop.AppImage"
-      - "cd /tmp && ./caido-desktop.AppImage --appimage-extract"
-      - "sudo rm -rf /opt/caido-desktop"
-      - "sudo mv /tmp/squashfs-root /opt/caido-desktop"
-      - "sudo chmod -R 755 /opt/caido-desktop"
-      - "sudo ln -sf /opt/caido-desktop/caido /usr/local/bin/caido"
-      - "sudo mkdir -p /usr/share/applications /usr/share/icons/hicolor/256x256/apps"
-      - "sudo sed -i 's|Exec=AppRun --no-sandbox %U|Exec=caido|' /opt/caido-desktop/caido.desktop"
-      - "sudo cp /opt/caido-desktop/caido.desktop /usr/share/applications/caido.desktop"
-      - "sudo cp /opt/caido-desktop/caido.png /usr/share/icons/hicolor/256x256/apps/caido.png"
+      - tag=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/caido/caido/releases/latest)")
+      - dir=$(mktemp -d)
+      - curl -fL --progress-bar "https://caido.download/releases/$tag/caido-desktop-$tag-linux-x86_64.AppImage" -o "$dir/caido.AppImage"
+      - chmod +x "$dir/caido.AppImage"
+      - (cd "$dir" && ./caido.AppImage --appimage-extract >/dev/null)
+      - sudo rm -rf /opt/caido-desktop
+      - sudo mv "$dir/squashfs-root" /opt/caido-desktop
+      - sudo chmod -R 755 /opt/caido-desktop
+      - sudo ln -sf /opt/caido-desktop/caido /usr/local/bin/caido
+      - sudo mkdir -p /usr/share/applications /usr/share/icons/hicolor/256x256/apps
+      - sudo sed -i 's|Exec=AppRun --no-sandbox %U|Exec=caido|' /opt/caido-desktop/caido.desktop
+      - sudo cp /opt/caido-desktop/caido.desktop /usr/share/applications/caido.desktop
+      - sudo cp /opt/caido-desktop/caido.png /usr/share/icons/hicolor/256x256/apps/caido.png
+      - rm -rf "$dir"
+    remove_steps:
+      - sudo rm -rf /opt/caido-desktop
+      - sudo rm -f /usr/local/bin/caido /usr/share/applications/caido.desktop /usr/share/icons/hicolor/256x256/apps/caido.png

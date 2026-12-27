@@ -4,4 +4,15 @@ tools:
     category: [post-exploitation, c2]
     profiles: [c2, post-exploitation]
     installer: custom
-    steps: ["curl https://sliver.sh/install|sudo bash"]
+    repo: BishopFox/sliver
+    bins: [sliver, sliver-client]
+    depends:
+      arch: [minisign]
+    steps:
+      - curl -fsSL https://sliver.sh/install | sudo bash
+    remove_steps:
+      # Your data stays, in /root/.sliver and ~/.sliver-client.
+      - sudo systemctl disable --now sliver || true
+      - sudo rm -f /etc/systemd/system/sliver.service /root/sliver-server /usr/local/bin/sliver /usr/local/bin/sliver-client
+      - sudo sh -c 'rm -f /root/sliver-client_linux-* /root/sliver-server_linux-*'
+      - sudo systemctl daemon-reload

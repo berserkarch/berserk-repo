@@ -4,4 +4,5 @@ tools:
     category: [llm]
     profiles: [llm]
     installer: npm
+    bins: [codex]
     package: "@openai/codex@latest"

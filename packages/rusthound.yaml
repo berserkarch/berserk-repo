@@ -3,8 +3,11 @@ tools:
     description: "Active Directory data ingestor for BloodHound Legacy written in Rust. 🦀"
     category: [ad]
     profiles: [ad-attacks]
-    installer: cargo
-    depends:
-      arch:
-        - clang
-        - llvm
+    installer: binary
+    repo: g0h4n/RustHound-CE
+    asset_pattern: "rusthound-ce-Linux-gnu-x86_64.tar.gz"
+    source:
+      installer: cargo
+      repo: g0h4n/RustHound-CE
+      depends:
+        arch: [clang, llvm]

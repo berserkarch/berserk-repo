@@ -69,7 +69,7 @@ categories:
     packages: [nikto, whatweb]
   - name: wireless
     description: "Wireless attacks"
-    packages: [aircrack-ng, hcxdumptool, hcxtools, reaver]
+    packages: [aircrack-ng, reaver]
   - name: steganography
     description: "Steganography tools"
   - name: llm

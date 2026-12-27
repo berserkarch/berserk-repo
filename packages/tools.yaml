@@ -183,6 +183,11 @@ tools:
     repo: calebstewart/pwncat
     package: pwncat-cs
     bins: [pwncat-cs]
+    # Its last release is from 2022. netifaces, which it needs, has to be compiled.
+    python_version: "3.11"
+    pip_deps: ["setuptools<81"]
+    depends:
+      arch: [clang]
   - name: gau
     description: "Fetch known URLs from AlienVault, Wayback, Common Crawl"
     category: [recon, web]
@@ -528,8 +533,30 @@ tools:
     description: "Scan disk images for emails, URLs, credit cards, etc."
     category: [forensics]
     profiles: [forensics]
-    installer: system
-    arch_package: bulk_extractor
+    # Upstream's only Linux build, a snap, can't read E01 images.
+    installer: custom
+    repo: simsong/bulk_extractor
+    bins: [bulk_extractor]
+    depends:
+      arch: [gcc, make, flex, pkgconf, re2, abseil-cpp, libewf, expat, openssl, libgcrypt, sqlite, zlib]
+    steps:
+      - tag=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/simsong/bulk_extractor/releases/latest)")
+      - dir=$(mktemp -d -p /var/tmp)
+      - lib=/usr/local/lib/bulk_extractor
+      - curl -fsSL "https://github.com/simsong/bulk_extractor/releases/download/$tag/bulk_extractor-${tag#v}.tar.gz" | tar -xz -C "$dir" --strip-components=1
+      - cd "$dir"
+      - ./configure --quiet --prefix=/usr/local LDFLAGS="-Wl,--disable-new-dtags,-rpath,$lib"
+      # Upstream makes every compiler warning an error.
+      - find . -name Makefile -exec sed -i 's/-Werror[^ ]*//g' {} +
+      - make -s -j"$(nproc)"
+      # Arch changes these two often, and the program needs the versions it was
+      # compiled with. So it gets its own copies.
+      - sudo rm -rf "$lib" && sudo mkdir -p "$lib"
+      - ldd src/bulk_extractor | awk '/libre2|libabsl/ {print $3}' | xargs sudo cp -Lt "$lib"
+      - sudo install -sm755 src/bulk_extractor /usr/local/bin/bulk_extractor
+      - cd / && rm -rf "$dir"
+    remove_steps:
+      - sudo rm -rf /usr/local/lib/bulk_extractor /usr/local/bin/bulk_extractor
   - name: frida-tools
     description: "Dynamic instrumentation toolkit for mobile/desktop apps"
     category: [mobile, reversing]
@@ -549,6 +576,7 @@ tools:
     profiles: [cloud]
     installer: pipx
     package: prowler
+    python_version: "3.13"
   - name: scoutsuite
     description: "Multi-cloud security auditing tool"
     category: [cloud, audit]
@@ -649,3 +677,43 @@ tools:
       - rm -f "$file"
     remove_steps:
       - sudo rm -f /usr/local/bin/linux-exploit-suggester
+  - name: hcxtools
+    description: "Capture / convert WiFi handshakes for hashcat"
+    category: [wireless]
+    profiles: [wireless]
+    # Compiled, because pacman is behind and upstream wants hcxtools and
+    # hcxdumptool on the same version. They're released together.
+    installer: custom
+    repo: ZerBea/hcxtools
+    bins: [hcxeiutool, hcxhash2cap, hcxhashtool, hcxpcapngtool, hcxpmktool, hcxpottool, hcxpsktool, hcxwltool, wlancap2wpasec]
+    depends:
+      arch: [gcc, make, pkgconf, openssl, curl, zlib]
+    steps:
+      - tag=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/ZerBea/hcxtools/releases/latest)")
+      - dir=$(mktemp -d)
+      - git clone --depth 1 --branch "$tag" https://github.com/ZerBea/hcxtools "$dir"
+      - make -C "$dir"
+      - sudo make -C "$dir" install PREFIX=/usr/local
+      - sudo rm -rf "$dir"
+    remove_steps:
+      - cd /usr/local/bin && sudo rm -f hcxeiutool hcxhash2cap hcxhashtool hcxpcapngtool hcxpmktool hcxpottool hcxpsktool hcxwltool wlancap2wpasec
+  - name: hcxdumptool
+    description: "Capture WPA/WPA2 handshakes via PMKID/EAPOL"
+    category: [wireless]
+    profiles: [wireless]
+    # Compiled, because pacman is behind and upstream wants hcxtools and
+    # hcxdumptool on the same version. They're released together.
+    installer: custom
+    repo: ZerBea/hcxdumptool
+    bins: [hcxdumptool, hcxnmealog]
+    depends:
+      arch: [gcc, make, libpcap]
+    steps:
+      - tag=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/ZerBea/hcxdumptool/releases/latest)")
+      - dir=$(mktemp -d)
+      - git clone --depth 1 --branch "$tag" https://github.com/ZerBea/hcxdumptool "$dir"
+      - make -C "$dir"
+      - sudo make -C "$dir" install PREFIX=/usr/local
+      - sudo rm -rf "$dir"
+    remove_steps:
+      - cd /usr/local/bin && sudo rm -f hcxdumptool hcxnmealog

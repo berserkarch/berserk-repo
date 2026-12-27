@@ -56,7 +56,8 @@ tools:
     repo: Pennyw0rth/NetExec
     # branch: main                    # default: the repo's default branch
     # python_version: "3.13"          # if it doesn't work with Arch's Python;
-                                      # that version has to be installed
+                                      # pipx downloads this one
+    # pip_deps: ["setuptools<81"]     # packages it needs but doesn't ask for
 
   # ── npm and gem: JavaScript and Ruby ───────────────────────────────────
   # `package` defaults to the tool's name.

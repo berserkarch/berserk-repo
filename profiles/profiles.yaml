@@ -44,4 +44,4 @@ profiles:
     packages: [nikto, whatweb]
   - name: wireless
     description: "Wireless network attacks (Wi-Fi, Bluetooth)"
-    packages: [aircrack-ng, hcxdumptool, hcxtools, reaver]
+    packages: [aircrack-ng, reaver]

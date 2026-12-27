@@ -1,186 +1,165 @@
-# tools.yaml.example — reference syntax for berserk tool entries.
+# How to write a catalog entry. berserk skips this file because of its name.
 #
-# Drop this in your config dir as `tools.yaml` (or any other *.yaml/*.yml
-# name except `config.yaml`) to have berserk load it. The `.example`
-# extension means berserk SKIPS this file — copy what you need into a real
-# catalog file.
+# Put a tool in tools.yaml, or in its own file in packages/. Names under
+# `category:` and `profiles:` have to exist in categories.yaml and
+# profiles.yaml. One bad entry breaks every berserk command, so before you
+# commit, run check-catalog from berserk-dev-tools: it loads the catalog and
+# compares every tool with upstream.
 #
-# Names referenced in `profiles:` and `category:` MUST be declared in
-# profiles.yaml and categories.yaml respectively. Validation runs on every
-# load and accumulates every problem at once.
+# ── What's accepted in a PR ──────────────────────────────────────────────
+#
+# This catalog is small and hand-picked. A tool belongs here if it has to be at
+# upstream's latest version and pacman or the AUR can't keep up. If pacman's
+# version is good enough, name the package in a profile or category instead
+# (see the end of this file). An entry also has to:
+#
+#   - install upstream's newest version, and keep doing so without edits: no
+#     version numbers in it
+#   - pass check-catalog
+#   - be installed, updated and removed once for real
+#
+# ── Which installer ──────────────────────────────────────────────────────
+#
+#   pipx, npm, gem   Python, JavaScript and Ruby: nothing to compile
+#   git              scripts that aren't a package
+#   binary           Go, Rust, C: upstream's release for Linux
+#   go, cargo        only when upstream has no such release
+#   custom           when nothing else fits
+#   system           pacman, only to give a package another name or an alias
 
 tools:
-  # ─────────────────────────────────────────────────────────────────────
-  # Field reference — every key annotated.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: example-tool                # REQUIRED — canonical name; usually the binary on $PATH
-    description: "One-line summary"   # OPTIONAL — shown in `list`, `search`, `info`
-    category: [recon, web]            # OPTIONAL — must reference categories.yaml entries
-    profiles: [recon, red-team]       # OPTIONAL — must reference profiles.yaml entries
-    aliases: [exa, ext]               # OPTIONAL — `berserk install exa` resolves to example-tool
-    installer: pipx                   # REQUIRED — pipx | go | cargo | gem | npm | binary | system | custom | git
-    repo: owner/example-tool          # installer-specific (see below) — always GitHub owner/name
-    branch: main                      # OPTIONAL — git-only; defaults to repo default branch
-    package: example-tool             # installer-specific (see below)
-    depends:                          # OPTIONAL — system packages required to install/run
-      arch: [openssl, pkgconf]        # pacman packages
-      debian: [libssl-dev, pkg-config] # apt packages
+  # ── Every field that isn't about one installer ─────────────────────────
+  - name: example-tool                # REQUIRED; what users type
+    description: "One line"           # shown by list, search and info
+    category: [recon, web]
+    profiles: [recon, red-team]
+    aliases: [exa]                    # `berserk install exa` works too
+    installer: pipx                   # REQUIRED
+    repo: owner/example-tool          # on GitHub
+    package: example                  # its name on PyPI, npm, crates.io...
+    bins: [example, example-server]   # the commands it installs. If one is
+                                      # missing afterwards, the install fails
+    root: true                        # it runs with sudo: link its commands
+                                      # into /usr/local/bin. Needs `bins`
+    depends:
+      arch: [openssl]                 # pacman packages, installed first
 
-  # ─────────────────────────────────────────────────────────────────────
-  # pipx — Python tools. Either `repo` (installs from git+https://github.com/...)
-  # or `package` (installs from PyPI). `repo` wins if both are set.
-  # ─────────────────────────────────────────────────────────────────────
+  # ── pipx: Python ───────────────────────────────────────────────────────
+  # `repo` installs the newest commit, `package` the newest PyPI release. With
+  # both, `repo` wins. The tool needs a command of its own; use git otherwise.
   - name: netexec
     description: "Swiss army knife for network protocols"
     category: [ad, lateral-movement, recon]
     profiles: [ad-attacks]
     aliases: [nxc]
     installer: pipx
-    repo: Pennyw0rth/NetExec           # → git+https://github.com/Pennyw0rth/NetExec
-    depends:
-      arch: [openssl, pkgconf]
-      debian: [libssl-dev, pkg-config]
+    repo: Pennyw0rth/NetExec
+    # branch: main                    # default: the repo's default branch
+    # python_version: "3.13"          # if it doesn't work with Arch's Python;
+                                      # that version has to be installed
 
-  - name: theharvester
-    description: "Email/subdomain harvester"
-    category: [recon, osint]
-    profiles: [recon, osint]
-    installer: pipx
-    package: theharvester              # → installs from PyPI
-    python_version: "3.11"             # OPTIONAL — pipx --python python3.11
-
-  # ─────────────────────────────────────────────────────────────────────
-  # go — `go install <pkg>@latest`. Either `repo` (full module path) or
-  # `package`. `repo` is just the module path; @latest is appended.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: nuclei
-    description: "Template-based vulnerability scanner"
-    category: [web, recon]
-    profiles: [web, recon]
-    installer: go
-    repo: projectdiscovery/nuclei/v3/cmd/nuclei
-
-  # ─────────────────────────────────────────────────────────────────────
-  # cargo — `cargo install <pkg>`. `package` defaults to `name`.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: rustscan
-    description: "Modern fast port scanner"
-    category: [recon]
-    profiles: [recon]
-    installer: cargo
-    # package: rustscan   # implicit — defaults to `name`
-
-  # ─────────────────────────────────────────────────────────────────────
-  # gem — `gem install <pkg>`. `package` defaults to `name`.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: evil-winrm
-    description: "WinRM shell for pentesting Windows targets"
-    category: [ad, post-exploitation]
-    profiles: [ad-attacks]
-    installer: gem
-
-  # ─────────────────────────────────────────────────────────────────────
-  # npm — `npm install -g <pkg>`. `package` defaults to `name`.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: retire
-    description: "Scanner for known-vulnerable JS libraries"
-    category: [web]
-    profiles: [web]
+  # ── npm and gem: JavaScript and Ruby ───────────────────────────────────
+  # `package` defaults to the tool's name.
+  - name: gemini-cli
+    description: "Google's AI agent for the terminal"
+    category: [llm]
     installer: npm
-    package: "@google/gemini" # if not specified defaults to name
+    package: "@google/gemini-cli"
+    bins: [gemini]
 
-  # ─────────────────────────────────────────────────────────────────────
-  # binary — pulls a release asset from GitHub. Needs `repo` and almost
-  # always `asset_pattern` (substring match against asset names).
-  # ─────────────────────────────────────────────────────────────────────
-  - name: linpeas
-    description: "Linux privilege escalation auditing"
-    category: [post-exploitation, privesc]
-    profiles: [privesc, post-exploitation]
+  # ── binary: a file from the latest GitHub release ──────────────────────
+  # Archives are unpacked. By default the program named like the tool is
+  # installed; name others in `bins`.
+  - name: ligolo-ng
+    description: "Advanced tunneling/pivoting tool using TUN interface"
+    category: [post-exploitation, pivoting]
+    profiles: [post-exploitation]
     installer: binary
-    repo: peass-ng/PEASS-ng
-    asset_pattern: "linpeas.sh"        # substring; "linux-amd64", ".tar.gz" also work
+    repo: nicocha30/ligolo-ng
+    # With a `*`, the pattern has to match the whole file name. Without one,
+    # it only has to be part of it.
+    asset_pattern: "ligolo-ng_proxy_*_linux_amd64.tar.gz"
+    bins: [proxy]
+    # Optional: how `berserk install --source` builds the newest commit.
+    source:
+      installer: go                   # or cargo, git, pipx, custom
+      repo: nicocha30/ligolo-ng/cmd/proxy
 
-  # ─────────────────────────────────────────────────────────────────────
-  # system — distro package manager. Falls through to pacman / apt-get.
-  # `arch_package` and `debian_package` override `name` per-distro.
-  # ─────────────────────────────────────────────────────────────────────
-  - name: nmap
-    description: "Network discovery and security auditing"
-    category: [recon]
-    profiles: [recon]
-    installer: system
-    # arch_package: nmap        # implicit — defaults to `name`
-    # debian_package: nmap      # implicit — defaults to `name`
+  # ── go and cargo: compiled on the user's machine ───────────────────────
+  # For go, `repo` is the module's path without github.com/.
+  - name: hakrawler
+    description: "Fast web crawler for endpoint discovery"
+    category: [web, recon]
+    profiles: [web]
+    installer: go
+    repo: hakluke/hakrawler
 
-  - name: john
-    description: "John the Ripper password cracker"
-    category: [password-attacks, credentials]
-    profiles: [password-attacks, credentials]
-    installer: system
-    arch_package: john           # explicit when distro names diverge
-    debian_package: john-jumbo
+  - name: binwalk
+    description: "Firmware analysis and extraction tool"
+    category: [forensics, reversing, iot]
+    profiles: [forensics]
+    installer: cargo
+    # package: binwalk                # default: the tool's name
 
-  # ─────────────────────────────────────────────────────────────────────
-  # custom — runs a supplied install command through `sh -c`.
-  # Use when crafting custom install steps for a tool
-  # `steps` is REQUIRED with this installer.
-  # Update re-runs the same command. Remove is manual (no uninstall path).
-  # ─────────────────────────────────────────────────────────────────────
-  - name: bloodhound
-    description: "AD attack path mapping and visualization"
-    category: [ad]
-    profiles: [ad-attacks]
-    installer: custom
-    steps:
-      - "wget https://github.com/SpecterOps/bloodhound-cli/releases/latest/download/bloodhound-cli-linux-amd64.tar.gz -O /tmp/bloodhound-cli-linux-amd64.tar.gz"
-      - "tar -xzf /tmp/bloodhound-cli-linux-amd64.tar.gz -C /tmp"
-      - "sudo mv /tmp/bloodhound-cli /usr/local/bin/"
-
-  # ─────────────────────────────────────────────────────────────────────
-  # git — clones a repo into /opt/berserk/<name>. Needs `repo` (GitHub
-  # owner/repo shorthand or a full URL). `branch` is optional and
-  # defaults to the repo's default branch.
-  # Update runs `git pull --ff-only`. Remove deletes the cloned dir.
-  # Run `berserk doctor` first — it creates /opt/berserk and chowns it
-  # to the current user so no sudo is needed for clone/pull/remove.
-  #
-  # For repos that are bare Python scripts (no setup.py / pyproject.toml),
-  # add `entry_scripts` (list) and `runtime: python`. berserk will:
-  #   1. Create a venv at /opt/berserk/venvs/<name>
-  #   2. Install deps from requirements.txt (if present) AND pip_deps (if any)
-  #   3. Write one shim per script: foo.py → /opt/berserk/bin/foo
-  # berserk doctor also creates /opt/berserk/bin and adds it to PATH.
-  # ─────────────────────────────────────────────────────────────────────
-
-  # Plain git clone — no script invocation needed (pre-built binaries, .NET assemblies, etc.)
-  - name: sharpcollection
-    description: "Precompiled .NET offensive tools (Seatbelt, SharpHound, Rubeus, etc.)"
-    category: [post-exploitation, exploitation, ad]
-    profiles: [post-exploitation, ad-attacks]
-    installer: git
-    repo: flangvik/SharpCollection      # → https://github.com/flangvik/SharpCollection
-    # branch: main                      # optional — pin a specific branch or tag
-    # repo: https://gitlab.com/org/repo # full URLs are also accepted
-
-  # git + Python script — single bare .py tool with a requirements.txt
-  - name: targetedkerberoast
-    description: "Kerberoast accounts with no SPN set by adding a temporary SPN, then removing it"
-    category: [ad, credentials, password-attacks]
-    profiles: [ad-attacks]
-    installer: git
-    repo: ShutdownRepo/targetedKerberoast
-    entry_scripts: [targetedKerberoast.py]  # each entry gets its own shim: foo.py → /opt/berserk/bin/foo
-    runtime: python                         # REQUIRED when entry_scripts is set; only python supported
-    # pip_deps: [impacket, ldap3]           # additive on top of requirements.txt
-
-  # git + Python script — multiple scripts from one repo
+  # ── git: a clone in /opt/berserk/<name> ────────────────────────────────
+  # Without the fields below it's only a clone. For Python scripts, berserk
+  # makes a virtualenv with requirements.txt and one command per script:
+  # getnthash.py becomes `getnthash`.
   - name: pkinittools
-    description: "Python tools for Kerberos PKINIT and certificate-based authentication"
+    description: "Python tools for Kerberos PKINIT"
     category: [ad, credentials]
     profiles: [ad-attacks]
     installer: git
-    repo: dirkjanm/PKINITtools
+    repo: dirkjanm/PKINITtools        # or a full URL
     entry_scripts: [gettgtpkinit.py, gets4uticket.py, getnthash.py]
-    runtime: python
-    # pip_deps: [minikerberos, impacket]
+    runtime: python                   # REQUIRED with entry_scripts
+    pip_deps: [impacket]              # on top of requirements.txt
+
+  # ── custom: shell steps ────────────────────────────────────────────────
+  # All steps share one bash, so variables and `cd` carry over. A step fails at
+  # its first failing line, and that fails the install. Updates run the steps
+  # again, so they have to work over an existing install and keep the user's
+  # files. For curl, always use -f: without it, an error page counts as a
+  # finished download.
+  - name: linux-exploit-suggester
+    description: "Linux privilege escalation auditing tool"
+    category: [post-exploitation, privesc]
+    profiles: [privesc]
+    aliases: [les]
+    installer: custom
+    # `repo` tells berserk when there's something new: the latest release, or
+    # else the newest version tag, or else the newest commit. With `branch`,
+    # it's always the newest commit. Without `repo`, every update runs the steps.
+    repo: The-Z-Labs/linux-exploit-suggester
+    branch: master
+    bins: [linux-exploit-suggester]
+    steps:
+      - file=$(mktemp)
+      - curl -fsSL https://raw.githubusercontent.com/The-Z-Labs/linux-exploit-suggester/master/linux-exploit-suggester.sh -o "$file"
+      - sudo install -Dm755 "$file" /usr/local/bin/linux-exploit-suggester
+      - rm -f "$file"
+    # Without these, `berserk remove` can't remove it.
+    remove_steps:
+      - sudo rm -f /usr/local/bin/linux-exploit-suggester
+
+  # ── system: a pacman package under another name ────────────────────────
+  - name: exiftool
+    description: "Read, write and edit metadata in files"
+    category: [forensics, misc]
+    profiles: [forensics]
+    installer: system
+    arch_package: perl-image-exiftool
+
+# ── pacman packages without an entry ─────────────────────────────────────
+#
+# If pacman's version is good enough and the name is fine, a profile or a
+# category in profiles.yaml or categories.yaml can list the package directly:
+#
+#   - name: wireless
+#     description: "Wireless network auditing"
+#     packages: [aircrack-ng, reaver]
+#
+# ── New fields ───────────────────────────────────────────────────────────
+#
+# An older berserk ignores fields it doesn't know. If an entry doesn't work
+# without a new one, raise `min_berserk` in catalog.yaml.

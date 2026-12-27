@@ -18,6 +18,7 @@ tools:
     profiles: [ad-attacks]
     installer: pipx
     repo: ly4k/Certipy
+    package: certipy-ad
   - name: bloodyad
     description: "Active Directory privilege escalation framework"
     category: [ad, exploitation]
@@ -36,136 +37,181 @@ tools:
     profiles: [ad-attacks, oscp, post-exploitation]
     installer: gem
     package: evil-winrm
+    depends:
+      arch: [ruby-stdlib]
   - name: kerbrute
     description: "Fast Kerberos brute-force and enumeration tool"
     category: [ad, recon]
     profiles: [ad-attacks]
-    installer: go
+    installer: binary
     repo: ropnop/kerbrute
+    asset_pattern: "kerbrute_linux_amd64"
+    source:
+      installer: go
+      repo: ropnop/kerbrute
   - name: nuclei
     description: "Template-based vulnerability scanner"
     category: [web, recon]
     profiles: [web]
-    installer: go
-    repo: projectdiscovery/nuclei/v3/cmd/nuclei
+    installer: binary
+    repo: projectdiscovery/nuclei
+    asset_pattern: "nuclei_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/nuclei/v3/cmd/nuclei
   - name: httpx
     description: "Fast multi-purpose HTTP toolkit"
     category: [web, recon]
     profiles: [recon, web]
-    installer: go
-    repo: projectdiscovery/httpx/cmd/httpx
+    installer: binary
+    repo: projectdiscovery/httpx
+    asset_pattern: "httpx_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/httpx/cmd/httpx
   - name: katana
     description: "Next-generation web crawling and spidering"
     category: [web, recon]
     profiles: [web]
-    installer: go
-    repo: projectdiscovery/katana/cmd/katana
+    installer: binary
+    repo: projectdiscovery/katana
+    asset_pattern: "katana_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/katana/cmd/katana
   - name: ffuf
     description: "Fast web fuzzer written in Go"
     category: [web, recon]
     profiles: [oscp, web]
-    installer: go
-    repo: ffuf/ffuf/v2
+    installer: binary
+    repo: ffuf/ffuf
+    asset_pattern: "ffuf_*_linux_amd64.tar.gz"
+    source:
+      installer: go
+      repo: ffuf/ffuf/v2
   - name: sqlmap
     description: "Automatic SQL injection and DB takeover tool"
     category: [web, exploitation]
     profiles: [oscp, web]
-    installer: pipx
+    installer: git
     repo: sqlmapproject/sqlmap
-  - name: nmap
-    description: "Network discovery and security auditing"
-    category: [recon]
-    profiles: [oscp, recon]
-    installer: system
-    arch_package: nmap
-    debian_package: nmap
+    runtime: python
+    entry_scripts: [sqlmap.py]
   - name: rustscan
     description: "Modern fast port scanner, wraps nmap"
     category: [recon]
     profiles: [oscp, recon]
-    installer: cargo
-    package: rustscan
+    installer: binary
+    repo: bee-san/RustScan
+    asset_pattern: "x86_64-linux-rustscan.tar.gz"
+    source:
+      installer: cargo
+      repo: bee-san/RustScan
   - name: subfinder
     description: "Subdomain discovery tool using passive sources"
     category: [recon]
     profiles: [recon]
-    installer: go
-    repo: projectdiscovery/subfinder/v2/cmd/subfinder
+    installer: binary
+    repo: projectdiscovery/subfinder
+    asset_pattern: "subfinder_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/subfinder/v2/cmd/subfinder
   - name: amass
     description: "In-depth attack surface mapping and asset discovery"
     category: [recon]
     profiles: [recon]
-    installer: go
-    package: github.com/owasp-amass/amass/v4/...@master
+    installer: binary
+    repo: owasp-amass/amass
+    asset_pattern: "amass_linux_amd64.tar.gz"
+    source:
+      installer: go
+      repo: owasp-amass/amass/v5/cmd/amass
   - name: dnsx
     description: "Fast DNS toolkit for running DNS queries"
     category: [recon]
     profiles: [recon]
-    installer: go
-    repo: projectdiscovery/dnsx/cmd/dnsx
+    installer: binary
+    repo: projectdiscovery/dnsx
+    asset_pattern: "dnsx_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/dnsx/cmd/dnsx
   - name: chisel
     description: "Fast TCP/UDP tunnel over HTTP"
     category: [post-exploitation, pivoting]
     profiles: [oscp, post-exploitation]
-    installer: go
+    installer: binary
     repo: jpillora/chisel
+    asset_pattern: "chisel_*_linux_amd64.gz"
+    source:
+      installer: go
+      repo: jpillora/chisel
   - name: ligolo-ng
     description: "Advanced tunneling/pivoting tool using TUN interface"
     category: [post-exploitation, pivoting]
     profiles: [post-exploitation]
-    installer: go
-    repo: nicocha30/ligolo-ng/cmd/proxy
+    installer: binary
+    repo: nicocha30/ligolo-ng
+    asset_pattern: "ligolo-ng_proxy_*_linux_amd64.tar.gz"
+    bins: [proxy]
+    source:
+      installer: go
+      repo: nicocha30/ligolo-ng/cmd/proxy
   - name: donut
     description: "Generates position-independent shellcode from PE files"
     category: [malware-dev, evasion]
     profiles: [malware-dev]
-    installer: pipx
+    # pipx refuses it: upstream's Python package has no command.
+    installer: custom
     repo: TheWover/donut
-  - name: hashcat
-    description: "World's fastest and most advanced password recovery"
-    category: [password-attacks]
-    profiles: [oscp, password-attacks]
-    installer: system
-    arch_package: hashcat
-    debian_package: hashcat
-  - name: john
-    description: "John the Ripper password cracker"
-    category: [password-attacks]
-    profiles: [oscp, password-attacks]
-    installer: system
-    arch_package: john
-    debian_package: john
-  - name: aircrack-ng
-    description: "802.11 WEP and WPA/WPA2-PSK key cracking"
-    category: [wireless]
-    profiles: [wireless]
-    installer: system
-    arch_package: aircrack-ng
-    debian_package: aircrack-ng
+    branch: master
+    bins: [donut]
+    steps:
+      - dir=$(mktemp -d)
+      - git clone --depth 1 https://github.com/TheWover/donut "$dir"
+      - make -C "$dir" donut
+      - sudo install -Dm755 "$dir/donut" /usr/local/bin/donut
+      - rm -rf "$dir"
+    remove_steps:
+      - sudo rm -f /usr/local/bin/donut
   - name: pwncat
     description: "Fancy reverse and bind shell handler"
     category: [post-exploitation]
     profiles: [post-exploitation]
     installer: pipx
     repo: calebstewart/pwncat
+    package: pwncat-cs
+    bins: [pwncat-cs]
   - name: gau
     description: "Fetch known URLs from AlienVault, Wayback, Common Crawl"
     category: [recon, web]
     profiles: [web]
-    installer: go
-    repo: lc/gau/v2/cmd/gau
+    installer: binary
+    repo: lc/gau
+    asset_pattern: "gau_*_linux_amd64.tar.gz"
+    source:
+      installer: go
+      repo: lc/gau/v2/cmd/gau
   - name: interactsh-client
     description: "OAST interaction client for out-of-band testing"
     category: [web, recon]
     profiles: [web]
-    installer: go
-    repo: projectdiscovery/interactsh/cmd/interactsh-client
+    installer: binary
+    repo: projectdiscovery/interactsh
+    asset_pattern: "interactsh-client_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/interactsh/cmd/interactsh-client
   - name: responder
     description: "LLMNR/NBT-NS/mDNS poisoner and NTLM relay tool"
     category: [ad, lateral-movement]
     profiles: [ad-attacks]
     installer: pipx
     repo: lgandx/Responder
+    package: responder-poisoner
+    bins: [responder]
+    root: true
   - name: coercer
     description: "Force authentication from Windows hosts via various methods"
     category: [ad, lateral-movement]
@@ -194,52 +240,83 @@ tools:
     description: "MitM tool for LLMNR/mDNS/MDNS spoofing"
     category: [ad, lateral-movement]
     profiles: [ad-attacks]
-    installer: go
+    installer: binary
     repo: RedTeamPentesting/pretender
+    asset_pattern: "pretender_Linux_x86_64.tar.gz"
+    source:
+      installer: go
+      repo: RedTeamPentesting/pretender
   - name: feroxbuster
     description: "Fast, recursive content discovery tool"
     category: [web, recon]
     profiles: [oscp, web]
-    installer: cargo
-    package: feroxbuster
+    installer: binary
+    repo: epi052/feroxbuster
+    asset_pattern: "x86_64-linux-feroxbuster.tar.gz"
+    source:
+      installer: cargo
+      repo: epi052/feroxbuster
   - name: gobuster
     description: "Directory/file/DNS/vhost brute-forcing tool"
     category: [web, recon]
     profiles: [oscp, web]
-    installer: go
-    repo: OJ/gobuster/v3
+    installer: binary
+    repo: OJ/gobuster
+    asset_pattern: "gobuster_Linux_x86_64.tar.gz"
+    source:
+      installer: go
+      repo: OJ/gobuster/v3
   - name: dalfox
     description: "Fast XSS scanner and parameter analysis tool"
     category: [web, exploitation]
     profiles: [web]
-    installer: go
-    repo: hahwul/dalfox/v2
+    installer: binary
+    repo: hahwul/dalfox
+    asset_pattern: "dalfox-*-linux-x86_64-musl.tar.gz"
+    source:
+      installer: cargo
+      repo: hahwul/dalfox
   - name: wpscan
     description: "WordPress vulnerability scanner"
     category: [web, recon]
     profiles: [web]
     installer: gem
     package: wpscan
+    depends:
+      arch: [ruby-stdlib]
   - name: trufflehog
     description: "Find leaked credentials in git repos and filesystems"
     category: [recon, credentials]
     profiles: [credentials, web]
     aliases: [thog]
-    installer: go
+    installer: binary
     repo: trufflesecurity/trufflehog
-  - name: masscan
-    description: "Mass IP port scanner, transmits 10M packets/second"
-    category: [recon]
-    profiles: [recon]
-    installer: system
-    arch_package: masscan
-    debian_package: masscan
+    asset_pattern: "trufflehog_*_linux_amd64.tar.gz"
+    bins: [trufflehog]
+    source:
+      # go.mod has `replace` lines, which `go install` refuses.
+      installer: custom
+      repo: trufflesecurity/trufflehog
+      steps:
+        - dir=$(mktemp -d)
+        - git clone --depth 1 https://github.com/trufflesecurity/trufflehog "$dir"
+        - (cd "$dir" && CGO_ENABLED=0 go build -o trufflehog .)
+        - install -Dm755 "$dir/trufflehog" ~/.local/bin/trufflehog
+        - rm -rf "$dir"
+      remove_steps:
+        - rm -f ~/.local/bin/trufflehog
   - name: naabu
     description: "Fast port scanner with SYN/CONNECT probes"
     category: [recon]
     profiles: [recon]
-    installer: go
-    repo: projectdiscovery/naabu/v2/cmd/naabu
+    installer: binary
+    repo: projectdiscovery/naabu
+    asset_pattern: "naabu_*_linux_amd64.zip"
+    bins: [naabu]
+    root: true
+    source:
+      installer: go
+      repo: projectdiscovery/naabu/v2/cmd/naabu
   - name: tlsx
     description: "Fast TLS certificate and handshake analyzer"
     category: [recon, web]
@@ -250,22 +327,20 @@ tools:
     description: "Fast subdomain permutation and alteration engine"
     category: [recon]
     profiles: [recon]
-    installer: go
-    repo: projectdiscovery/alterx/cmd/alterx
+    installer: binary
+    repo: projectdiscovery/alterx
+    asset_pattern: "alterx_*_linux_amd64.zip"
+    source:
+      installer: go
+      repo: projectdiscovery/alterx/cmd/alterx
   - name: frp
     description: "Fast reverse proxy for NAT traversal and tunneling"
     category: [post-exploitation, pivoting]
     profiles: [post-exploitation]
     installer: binary
     repo: fatedier/frp
-    asset_pattern: "frp_linux_amd64.tar.gz"
-  - name: hydra
-    description: "Parallelized network login cracker"
-    category: [password-attacks]
-    profiles: [oscp, password-attacks]
-    installer: system
-    arch_package: hydra
-    debian_package: hydra
+    asset_pattern: "frp_*_linux_amd64.tar.gz"
+    bins: [frpc, frps]
   - name: haiti
     description: "Hash type identifier"
     category: [password-attacks]
@@ -277,7 +352,7 @@ tools:
     category: [password-attacks]
     profiles: [credentials, password-attacks]
     installer: pipx
-    repo: HashPals/Name-That-Hash
+    repo: bee-san/Name-That-Hash
   - name: volatility3
     description: "Memory forensics framework"
     category: [forensics]
@@ -288,8 +363,7 @@ tools:
     description: "Firmware analysis and extraction tool"
     category: [forensics, malware-dev]
     profiles: [forensics, malware-dev, reversing]
-    installer: pipx
-    repo: ReFirmLabs/binwalk
+    installer: cargo
   - name: msldap
     description: "Async Python LDAP/MS-LDAP library and CLI"
     category: [ad, recon]
@@ -308,6 +382,8 @@ tools:
     profiles: [ad-attacks]
     installer: pipx
     repo: dirkjanm/mitm6
+    bins: [mitm6]
+    root: true
   - name: bloodhound-python
     description: "Python BloodHound ingestor (Linux SharpHound replacement)"
     category: [ad, recon]
@@ -315,12 +391,17 @@ tools:
     aliases: [bloodhound.py]
     installer: pipx
     repo: dirkjanm/BloodHound.py
+    package: bloodhound
   - name: waybackurls
     description: "Fetch known URLs from Wayback Machine"
     category: [web, recon]
     profiles: [web]
-    installer: go
+    installer: binary
     repo: tomnomnom/waybackurls
+    asset_pattern: "waybackurls-linux-amd64-*.tgz"
+    source:
+      installer: go
+      repo: tomnomnom/waybackurls
   - name: hakrawler
     description: "Fast web crawler for endpoint and asset discovery"
     category: [web, recon]
@@ -331,8 +412,12 @@ tools:
     description: "Fast Go-based web spider"
     category: [web, recon]
     profiles: [web]
-    installer: go
+    installer: binary
     repo: jaeles-project/gospider
+    asset_pattern: "gospider_*_linux_x86_64.zip"
+    source:
+      installer: go
+      repo: jaeles-project/gospider
   - name: arjun
     description: "HTTP parameter discovery tool"
     category: [web, recon]
@@ -351,20 +436,6 @@ tools:
     profiles: [web]
     installer: pipx
     package: wafw00f
-  - name: nikto
-    description: "Web server vulnerability scanner"
-    category: [web, recon]
-    profiles: [oscp, web]
-    installer: system
-    arch_package: nikto
-    debian_package: nikto
-  - name: whatweb
-    description: "Next-generation web scanner / fingerprinter"
-    category: [web, recon]
-    profiles: [web]
-    installer: system
-    arch_package: whatweb
-    debian_package: whatweb
   - name: commix
     description: "Automated command injection exploitation tool"
     category: [web, exploitation]
@@ -383,6 +454,7 @@ tools:
     profiles: [osint]
     installer: pipx
     repo: sherlock-project/sherlock
+    package: sherlock-project
   - name: holehe
     description: "Check if email is registered on 100+ sites"
     category: [recon, osint]
@@ -395,13 +467,6 @@ tools:
     profiles: [recon]
     installer: pipx
     repo: darkoperator/dnsrecon
-  - name: dnsenum
-    description: "Multipurpose DNS enumeration tool"
-    category: [recon]
-    profiles: [recon]
-    installer: system
-    arch_package: dnsenum
-    debian_package: dnsenum
   - name: fierce
     description: "Semi-lightweight DNS scanner"
     category: [recon]
@@ -425,35 +490,21 @@ tools:
     description: "Exploitation framework for embedded devices"
     category: [exploitation, iot]
     profiles: [iot]
-    installer: pipx
+    # A git tool because its Python package is missing dependencies.
+    installer: git
     repo: threat9/routersploit
+    entry_scripts: [rsf.py]
+    runtime: python
+    pip_deps: ["setuptools<81", telnetlib3]
   - name: wifite
     description: "Automated wireless attack tool (WPA/WEP/WPS)"
     category: [wireless]
     profiles: [wireless]
     installer: pipx
     repo: kimocoder/wifite2
-  - name: hcxtools
-    description: "Capture / convert WiFi handshakes for hashcat"
-    category: [wireless]
-    profiles: [wireless]
-    installer: system
-    arch_package: hcxtools
-    debian_package: hcxtools
-  - name: hcxdumptool
-    description: "Capture WPA/WPA2 handshakes via PMKID/EAPOL"
-    category: [wireless]
-    profiles: [wireless]
-    installer: system
-    arch_package: hcxdumptool
-    debian_package: hcxdumptool
-  - name: reaver
-    description: "WPS PIN brute-force attack tool"
-    category: [wireless]
-    profiles: [wireless]
-    installer: system
-    arch_package: reaver
-    debian_package: reaver
+    package: wifite2
+    bins: [wifite]
+    root: true
   - name: radare2
     description: "Open-source reverse engineering framework"
     category: [reversing]
@@ -461,7 +512,6 @@ tools:
     aliases: [r2]
     installer: system
     arch_package: radare2
-    debian_package: radare2
   - name: pwntools
     description: "Python CTF and exploit-development framework"
     category: [reversing, exploitation]
@@ -474,27 +524,12 @@ tools:
     profiles: [reversing]
     installer: pipx
     package: flare-capa
-  - name: yara
-    description: "Pattern-matching engine for malware research"
-    category: [reversing, malware-dev]
-    profiles: [reversing]
-    installer: system
-    arch_package: yara
-    debian_package: yara
-  - name: sleuthkit
-    description: "Filesystem forensic analysis toolkit"
-    category: [forensics]
-    profiles: [forensics]
-    installer: system
-    arch_package: sleuthkit
-    debian_package: sleuthkit
   - name: bulk-extractor
     description: "Scan disk images for emails, URLs, credit cards, etc."
     category: [forensics]
     profiles: [forensics]
     installer: system
     arch_package: bulk_extractor
-    debian_package: bulk-extractor
   - name: frida-tools
     description: "Dynamic instrumentation toolkit for mobile/desktop apps"
     category: [mobile, reversing]
@@ -524,8 +559,12 @@ tools:
     description: "AWS attacker situational awareness tool"
     category: [cloud, recon]
     profiles: [cloud]
-    installer: go
+    installer: binary
     repo: BishopFox/cloudfox
+    asset_pattern: "cloudfox-linux-amd64.zip"
+    source:
+      installer: go
+      repo: BishopFox/cloudfox
   - name: pacu
     description: "AWS exploitation framework"
     category: [cloud, exploitation]
@@ -559,13 +598,6 @@ tools:
     profiles: [container]
     installer: pipx
     package: kube-hunter
-  - name: steghide
-    description: "Steganography tool that hides data in image/audio files"
-    category: [crypto, ctf]
-    profiles: [forensics]
-    installer: system
-    arch_package: steghide
-    debian_package: steghide
   - name: proxychains-ng
     description: "Force any TCP connection through a proxy chain"
     category: [pivoting, misc]
@@ -573,28 +605,12 @@ tools:
     aliases: [proxychains4]
     installer: system
     arch_package: proxychains-ng
-    debian_package: proxychains4
-  - name: socat
-    description: "Multipurpose relay for bidirectional data transfer"
-    category: [pivoting, misc]
-    profiles: [post-exploitation, oscp]
-    installer: system
-    arch_package: socat
-    debian_package: socat
   - name: exiftool
     description: "Read, write and edit metadata in files"
     category: [forensics, misc]
     profiles: [forensics]
     installer: system
     arch_package: perl-image-exiftool
-    debian_package: libimage-exiftool-perl
-  - name: swaks
-    description: "SMTP test/diagnostic tool (Swiss Army knife for SMTP)"
-    category: [misc, recon]
-    profiles: [recon]
-    installer: system
-    arch_package: swaks
-    debian_package: swaks
   - name: linpeas
     description: "Linux privilege escalation enumeration script"
     category: [post-exploitation, privesc]
@@ -621,6 +637,15 @@ tools:
     category: [post-exploitation, privesc]
     profiles: [oscp, post-exploitation, privesc]
     aliases: [les]
-    installer: binary
-    repo: mzet-/linux-exploit-suggester
-    asset_pattern: "linux-exploit-suggester.sh"
+    # A script on master; its only release never changes.
+    installer: custom
+    repo: The-Z-Labs/linux-exploit-suggester
+    branch: master
+    bins: [linux-exploit-suggester]
+    steps:
+      - file=$(mktemp)
+      - curl -fsSL https://raw.githubusercontent.com/The-Z-Labs/linux-exploit-suggester/master/linux-exploit-suggester.sh -o "$file"
+      - sudo install -Dm755 "$file" /usr/local/bin/linux-exploit-suggester
+      - rm -f "$file"
+    remove_steps:
+      - sudo rm -f /usr/local/bin/linux-exploit-suggester

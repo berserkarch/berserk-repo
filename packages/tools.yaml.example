@@ -81,6 +81,8 @@ tools:
     # it only has to be part of it.
     asset_pattern: "ligolo-ng_proxy_*_linux_amd64.tar.gz"
     bins: [proxy]
+    # An AppImage works too, and brings its menu entry and icons: for example
+    # "*x86_64*.AppImage", with `depends: arch: [fuse3]` to start it.
     # Optional: how `berserk install --source` builds the newest commit.
     source:
       installer: go                   # or cargo, git, pipx, custom

@@ -3,20 +3,13 @@ tools:
     description: "Cross-platform PE file analyser and editor for static malware analysis"
     category: [reversing, malware-dev]
     profiles: [reversing]
-    installer: custom
+    installer: binary
     repo: hasherezade/pe-bear
+    asset_pattern: "*x86_64*.AppImage"
     bins: [pebear]
     depends:
-      arch: [jq]
-    steps:
-      - url=$(curl -fsSL https://api.github.com/repos/hasherezade/pe-bear/releases/latest | jq -er '[.assets[].browser_download_url | select(endswith(".AppImage"))][0]')
-      - file=$(mktemp)
-      - curl -fL --progress-bar "$url" -o "$file"
-      - sudo install -Dm755 "$file" /usr/local/bin/pebear
-      - rm -f "$file"
-      - "sudo mkdir -p /usr/local/share/applications"
-      - "printf '[Desktop Entry]\nName=PE-bear\nComment=PE file analyser and editor\nExec=pebear %f\nIcon=application-x-executable\nTerminal=false\nType=Application\nCategories=Utility;Development;\nMimeType=application/x-dosexec;\n' | sudo tee /usr/local/share/applications/pebear.desktop > /dev/null"
-      - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
+      arch: [fuse3]
+    # For installs from before it was a binary tool.
     remove_steps:
       - sudo rm -f /usr/local/bin/pebear /usr/local/share/applications/pebear.desktop
       - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"

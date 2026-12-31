@@ -83,6 +83,10 @@ tools:
     bins: [proxy]
     # An AppImage works too, and brings its menu entry and icons: for example
     # "*x86_64*.AppImage", with `depends: arch: [fuse3]` to start it.
+    # env:                           # variables it always starts with
+    #   SOME_VARIABLE: "1"
+    # vm_env:                        # and those only for virtual machines
+    #   WEBKIT_DISABLE_DMABUF_RENDERER: "1"
     # Optional: how `berserk install --source` builds the newest commit.
     source:
       installer: go                   # or cargo, git, pipx, custom

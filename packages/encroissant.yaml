@@ -8,6 +8,9 @@ tools:
     bins: [en-croissant]
     depends:
       arch: [fuse3]
+    # Without 3D acceleration, its window stays blank.
+    vm_env:
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
     # For installs from before it was a binary tool.
     remove_steps:
       - sudo rm -f /usr/local/bin/en-croissant /usr/local/share/applications/en-croissant.desktop /usr/local/share/icons/hicolor/128x128/apps/en-croissant.png

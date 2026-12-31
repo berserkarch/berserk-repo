@@ -2,35 +2,16 @@ tools:
   - name: en-croissant
     description: "The Ultimate Chess Toolkit"
     category: [games]
-    installer: custom
+    installer: binary
     repo: franciscoBSalgueiro/en-croissant
+    asset_pattern: "*_amd64.AppImage"
     bins: [en-croissant]
-    steps:
-      - tag=$(basename "$(curl -fsSLo /dev/null -w '%{url_effective}' https://github.com/franciscoBSalgueiro/en-croissant/releases/latest)")
-      - dir=$(mktemp -d)
-      - curl -fL --progress-bar "https://github.com/franciscoBSalgueiro/en-croissant/releases/download/$tag/en-croissant_${tag#v}_amd64.AppImage" -o "$dir/en-croissant"
-      - sudo install -Dm755 "$dir/en-croissant" /usr/local/bin/en-croissant
-      - |
-        # The icon is only decoration, so the install goes on without it.
-        (cd "$dir" && chmod +x en-croissant && ./en-croissant --appimage-extract 'usr/share/icons/*' >/dev/null &&
-          sudo install -Dm644 squashfs-root/usr/share/icons/hicolor/128x128/apps/en-croissant.png -t /usr/local/share/icons/hicolor/128x128/apps) ||
-          echo "couldn't install the icon"
-      - rm -rf "$dir"
-      - |
-        sudo install -d /usr/local/share/applications
-        sudo tee /usr/local/share/applications/en-croissant.desktop >/dev/null <<'EOF'
-        [Desktop Entry]
-        Name=En-Croissant
-        Comment=The Ultimate Chess Toolkit
-        Exec=/usr/local/bin/en-croissant %f
-        Icon=en-croissant
-        Terminal=false
-        Type=Application
-        Categories=Game;BoardGame;
-        MimeType=application/x-chess-pgn;
-        EOF
-      - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
-      - "sudo gtk-update-icon-cache -f -t /usr/local/share/icons/hicolor 2>/dev/null || true"
+    depends:
+      arch: [fuse3]
+    # Without 3D acceleration, its window stays blank.
+    vm_env:
+      WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+    # For installs from before it was a binary tool.
     remove_steps:
       - sudo rm -f /usr/local/bin/en-croissant /usr/local/share/applications/en-croissant.desktop /usr/local/share/icons/hicolor/128x128/apps/en-croissant.png
       - "sudo update-desktop-database /usr/local/share/applications 2>/dev/null || true"
